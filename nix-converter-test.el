@@ -5,7 +5,7 @@
 ;; Author: Théo Bori <theobori@disroot.org>
 ;; Maintainer: Théo Bori <theobori@disroot.org>
 ;; Keywords: tools
-;; URL: https://github.com/theobori/nix-converter.el
+;; URL: https://github.com/theobori/emacs-nix-converter
 
 ;; This file is NOT part of GNU Emacs.
 

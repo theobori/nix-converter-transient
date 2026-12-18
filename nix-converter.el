@@ -5,7 +5,7 @@
 ;; Author: Théo Bori <theobori@disroot.org>
 ;; Maintainer: Théo Bori <theobori@disroot.org>
 ;; Keywords: tools
-;; URL: https://github.com/theobori/nix-converter.el
+;; URL: https://github.com/theobori/emacs-nix-converter
 ;; Version: 1.0.0
 ;; Package-Requires: ((emacs "30.1"))
 
@@ -26,7 +26,7 @@
 
 ;;; Commentary
 
-;; nix-converter.el is a conversion tool for Emacs. It allows you to
+;; nix-converter is a conversion tool for Emacs. It allows you to
 ;; use the nix-converter CLI tool from Emacs using ELisp.
 
 ;;; Code
@@ -35,7 +35,7 @@
   "A conversion tool based on nix-converter"
   :group 'tools
   :group 'external
-  :link '(url-link :tag "GitHub Repositoru" "https://github.com/theobori/nix-converter.el"))
+  :link '(url-link :tag "GitHub Repository" "https://github.com/theobori/emacs-nix-converter"))
 
 ;;;; User options
 

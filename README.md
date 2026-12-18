@@ -1,10 +1,10 @@
 # A Emacs conversion tool based on nix-converter
 
-[![build-then-test](https://github.com/theobori/nix-converter.el/actions/workflows/build-then-test.yml/badge.svg)](https://github.com/theobori/nix-converter.el/actions/workflows/build-then-test.yml)
+[![build-then-test](https://github.com/theobori/emacs-nix-converter/actions/workflows/build-then-test.yml/badge.svg)](https://github.com/theobori/emacs-nix-converter/actions/workflows/build-then-test.yml)
 
 [![built with nix](https://builtwithnix.org/badge.svg)](https://builtwithnix.org)
 
-nix-converter.el is a Emacs package which contains a conversion tool based on nix-converter, it provides an Emacs Lisp API that communicates with the nix-converter CLI. The idea is to be able to convert Nix code into a configuration language and vice versa from Emacs. nix-converter.el, for example, converts the text of the active region into a destination language.
+nix-converter is a Emacs package which contains a conversion tool based on nix-converter, it provides an Emacs Lisp API that communicates with the nix-converter CLI. The idea is to be able to convert Nix code into a configuration language and vice versa from Emacs. nix-converter, for example, converts the text of the active region into a destination language.
 
 ## Getting started
 
@@ -12,7 +12,7 @@ To use the project you need [Emacs](https://www.gnu.org/software/emacs/) with a 
 
 ## Installation
 
-The package has not yet been published on a Package Archive. To install it manually, download the code from this [GitHub repository](https://github.com/theobori/nix-converter.el) and then load it. To do this, you can use the following command lines.
+The package has not yet been published on a Package Archive. To install it manually, download the code from this [GitHub repository](https://github.com/theobori/emacs-nix-converter) and then load it. To do this, you can use the following command lines.
 
 ```bash
 make install
@@ -28,7 +28,7 @@ If you're using [straight.el](https://github.com/radian-software/straight.el) yo
 
 ```Emacs-lisp
 (use-package nix-converter
-:straight (nix-converter :type git :host github :repo "theobori/nix-converter.el")
+:straight (nix-converter :type git :host github :repo "theobori/emacs-nix-converter")
 :custom
 ;; Extra nix-converter command line flags
  (nix-converter-command-line-flags '("--unsafe-keys")))
