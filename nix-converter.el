@@ -24,12 +24,12 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-;;; Commentary
+;;; Commentary:
 
 ;; nix-converter is a conversion tool for Emacs. It allows you to
 ;; use the nix-converter CLI tool from Emacs using ELisp.
 
-;;; Code
+;;; Code:
 
 (defgroup nix-converter ()
   "A conversion tool based on nix-converter"
