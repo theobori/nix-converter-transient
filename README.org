@@ -1,19 +1,19 @@
-* A Emacs conversion tool based on nix-converter
+* Transient interface for nix-converter
 :PROPERTIES:
-:CUSTOM_ID: a-emacs-conversion-tool-based-on-nix-converter
+:CUSTOM_ID: transient-interface-for-nix-converter
 :END:
 
-[[https://github.com/theobori/emacs-nix-converter/actions/workflows/build-then-test.yml][https://github.com/theobori/emacs-nix-converter/actions/workflows/build-then-test.yml/badge.svg]]
+[[https://github.com/theobori/nix-converter-transient/actions/workflows/build.yml][https://github.com/theobori/nix-converter-transient/actions/workflows/build.yml/badge.svg]]
 
 [[https://builtwithnix.org][https://builtwithnix.org/badge.svg]]
 
-nix-converter is a Emacs package which contains a conversion tool based on nix-converter, it provides an Emacs Lisp API that communicates with the nix-converter CLI. The idea is to be able to convert Nix code into a configuration language and vice versa from Emacs. nix-converter, for example, converts the text of the active region into a destination language.
+nix-converter-transient is an Emacs package which contains a Transient interface for nix-converter.
 
 ** Getting started
 :PROPERTIES:
 :CUSTOM_ID: getting-started
 :END:
-To use the project you need [[https://www.gnu.org/software/emacs/][Emacs]] with a version higher or equal than =30.1=, [[https://github.com/theobori/nix-converter][nix-converter]] and [[https://www.gnu.org/software/make/][GNU Make]] if you want to build and install it manually.
+To use the project you need [[https://www.gnu.org/software/emacs/][Emacs]] with a version higher or equal than =30.1=, [[https://docs.magit.vc/transient/][Transient]] and [[https://github.com/theobori/nix-converter][nix-converter]].
 
 ** Installation
 :PROPERTIES:
@@ -21,54 +21,3 @@ To use the project you need [[https://www.gnu.org/software/emacs/][Emacs]] with 
 :END:
 
 I suggest you follow the instructions at https://telpa.theobori.cafe. Also, you can perform a manual installation, for example by following the steps at http://xahlee.info/emacs/emacs/emacs_installing_packages.html. Otherwise, feel free to use whichever installation method suits you best, I'm thinking specifically of [[https://github.com/radian-software/straight.el][straight.el]].
-
-** Usage
-
-Here is a simple example of how you could use the package =nix-converter=.
-
-#+begin_src emacs-lisp
-(use-package nix-converter
-:custom
-;; Extra nix-converter command line flags
- (nix-converter-command-line-flags '("--unsafe-keys")))
-#+end_src
-
-** Examples
-:PROPERTIES:
-:CUSTOM_ID: examples
-:END:
-Here are a few examples of how to use the API.
-
-*** Convert active region
-:PROPERTIES:
-:CUSTOM_ID: convert-active-region
-:END:
-You can use the dedicated command =nix-converter-convert-region=. This command will delete the active region and insert the conversion result. If you'd rather write the conversion result to the dedicated =nix-converter-buffer-name=, you can run the =nix-converter-run-with-region= command.
-
-*** Ad-hoc conversion
-:PROPERTIES:
-:CUSTOM_ID: ad-hoc-conversion
-:END:
-You can use the dedicated command =nix-converter-run-with-content= or you can call the function as shown below.
-
-#+begin_src emacs-lisp
-;; Convert from Nix to JSON
-(nix-converter-run-with-content "[ 123 3 1 ]" "json" t)
-#+end_src
-
-*** Convert multiple YAML files
-:PROPERTIES:
-:CUSTOM_ID: convert-multiple-yaml-files
-:END:
-Let's say you have Kubernetes declarations in several YAML files and you want to convert them to Nix, you could use code like below.
-
-#+begin_src emacs-lisp
-(dolist (yaml-file (directory-files-recursively "<directory-path>" ".*\\(yaml\\|yml\\)" t))
-  (nix-converter-convert-file yaml-file "yaml"))
-#+end_src
-
-** Contribute
-:PROPERTIES:
-:CUSTOM_ID: contribute
-:END:
-If you want to help the project, you can follow the guidelines in [[./CONTRIBUTING.md][CONTRIBUTING.md]].
