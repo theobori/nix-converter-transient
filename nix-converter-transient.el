@@ -51,9 +51,14 @@
   :type '(repeat string)
   :group 'nix-converter-transient)
 
-(defcustom nix-converter-transient-buffer-name "nix-converter-transient"
-  "nix-converter transient buffer name."
-  :type 'string
+(defcustom nix-converter-transient-stdout-buffer-name "nix-converter-transient-stdout"
+  "nix-converter transient stdout buffer name."
+  :type 'strings
+  :group 'nix-converter-transient)
+
+(defcustom nix-converter-transient-stderr-buffer-name "nix-converter-transient-stderr"
+  "nix-converter transient stderr buffer name."
+  :type 'strings
   :group 'nix-converter-transient)
 
 (defconst nix-converter-transient--languages
@@ -100,16 +105,16 @@
 ;;;###autoload (autoload 'nix-converter-transient "nix-converter-transient" nil t)
 (transient-define-prefix nix-converter-transient ()
   "Run nix-converter from region."
-  ["Nix-converter options"
+  ["nix-converter options"
    (nix-converter-transient--argument-from-nix)
    (nix-converter-transient--argument-language)
    (nix-converter-transient--argument-sort-iterators)
    (nix-converter-transient--argument-unsafe-keys)
    (nix-converter-transient--argument-filename)]
-  ["Run nix-converter"
-   ("f" "Output into a file" nix-converter-transient--to-file)
-   ("b" "Output into a temporary buffer" nix-converter-transient--to-temporary-buffer)
-   ("r" "Replace region" nix-converter-transient--to-region)])
+  ["Write the standard output"
+   ("f" "To file" nix-converter-transient--to-file)
+   ("b" "To temporary buffer" nix-converter-transient--to-temporary-buffer)
+   ("r" "To active region" nix-converter-transient--to-region)])
 
 (defun nix-converter-transient--read-choice (choices prompt initial-input history)
   "Ask user for a configuration language then return it."
@@ -131,31 +136,42 @@
 string or a nil value, it's wrote to the process stdin if it has string
 type. IF-SUCCESS is an optional function called if non-nil and has
 function type."
-  (let ((process (make-process
-		  :name nix-converter-transient-executable-path
-		  :buffer (generate-new-buffer "*nix-converter-transient exec*")
-		  :command (append (list nix-converter-transient-executable-path)
-				   arguments nix-converter-transient-extra-arguments)
-                  :connection-type 'pipe
-		  :sentinel (lambda (proc _)
-			      (let* ((status (process-exit-status proc))
-				     (buffer (process-buffer proc))
-				     (stdout (with-current-buffer buffer
-					       (buffer-string))))
-				(with-current-buffer buffer
-				  (kill-buffer))
-				(unless (equal status 0)
-				  (error "%s failed with status code %s" proc status))
-				(when (functionp if-success)
-				  (funcall if-success proc stdout)))))))
+  (unless (stringp nix-converter-transient-executable-path)
+    (user-error "Invalid nix-converter executable path"))
+  (let* ((sentinel
+	  (lambda (proc _)
+	    (let* ((status (process-exit-status proc))
+		   (buffer (process-buffer proc))
+		   (stdout (with-current-buffer buffer
+			     (buffer-string))))
+	      (with-current-buffer buffer
+		(kill-buffer))
+	      (unless (equal status 0)
+		(user-error "%s failed with status code %s" proc status))
+	      (when (functionp if-success)
+		(funcall if-success proc stdout)))))
+	 (process (make-process
+		   :name nix-converter-transient-executable-path
+		   :buffer (generate-new-buffer "*nix-converter-transient exec*")
+		   :command (append (list nix-converter-transient-executable-path)
+				    arguments nix-converter-transient-extra-arguments)
+		   :stderr nix-converter-transient-stderr-buffer-name
+                   :connection-type 'pipe
+		   :sentinel sentinel)))
     (when (stringp string-or-nil)
       (process-send-string process string-or-nil)
       (process-send-eof process))))
 
-(cl-defun nix-converter-transient--exec-helper (&key if-success)
+(cl-defun nix-converter-transient--exec-helper (&key if-success (arguments nil))
   "Helper function for `nix-converter-transient--exec'."
-  (let* ((arguments (nix-converter-transient--arguments))
-	 (string-or-nil (nix-converter-transient--string-or-nil arguments)))
+  (setq arguments (or arguments
+		      (nix-converter-transient--arguments)))
+  (let* ((source-type (nix-converter-transient--source-type arguments))
+	 (string-or-nil (pcase source-type
+			  ('region (nix-converter-transient--get-active-region-content))
+			  ('directory nil)
+			  ('file nil)
+			  (_ (user-error "Illegal source-type.")))))
     (nix-converter-transient--exec
      :string-or-nil string-or-nil
      :if-success if-success
@@ -176,22 +192,20 @@ not called from a Transient suffix."
   (flatten-list (and transient-current-command
 		     (transient-args transient-current-command))))
 
-(defun nix-converter-transient--string-or-nil (arguments)
-  "Returns a string if the region is active and marked. Returns nil if
---filename= exists in arguments. Otherwise, a user error is signaled."
-  (let* ((has-filename-arg-p (lambda (elt)
-			      (and (stringp elt) (string-prefix-p "--filename=" elt))))
-	(has-filename-arg (any has-filename-arg-p arguments)))
-    (cond (has-filename-arg nil)
-	  ((use-region-p) (nix-converter-transient--get-active-region-content))
-	  (t (user-error "You must set the flag --filename or an active region.")))))
+(defun nix-converter-transient--source-type (arguments)
+  (or
+   (seq-some (lambda (elt)
+	       (and (stringp elt)
+		    (cond ((string-prefix-p "--filename=" elt) 'file))))
+	     arguments)
+   (and (use-region-p) 'region)))
 
 (defun nix-converter-transient--to-file (to-file)
   "Write the conversion result to a file."
   (interactive (list (read-file-name "Filename: ")))
   (nix-converter-transient--exec-helper
    :if-success (lambda (_ stdout)
-                 (with-temp-file to-file
+		 (with-temp-file to-file
 		   (insert stdout)))))
 
 (defun nix-converter-transient--to-region ()
@@ -210,8 +224,8 @@ not called from a Transient suffix."
   (interactive)
   (nix-converter-transient--exec-helper
    :if-success (lambda (_ stdout)
-		 (with-output-to-temp-buffer nix-converter-transient-buffer-name
-		   (pop-to-buffer nix-converter-transient-buffer-name)
+		 (with-output-to-temp-buffer nix-converter-transient-stdout-buffer-name
+		   (pop-to-buffer nix-converter-transient-stdout-buffer-name)
 		   (insert stdout)))))
 
 (provide 'nix-converter-transient)
