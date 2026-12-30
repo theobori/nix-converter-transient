@@ -9,8 +9,8 @@ melpaBuild {
   src = ./.;
 
   meta = {
-    homepage = "https://github.com/theobori/nix-converter-transient.el";
-    description = "A Emacs conversion tool based on nix-converter";
+    homepage = "https://github.com/theobori/nix-converter-transient";
+    description = "A Transient interface for nix-converter";
     license = lib.licenses.gpl3Plus;
     maintainers = with lib.maintainers; [ theobori ];
   };
